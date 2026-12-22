@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from douban.engine import Order, OrderBook, SIDE_BID, SIDE_ASK, Fill
+from limit_order_book.engine import Order, OrderBook, SIDE_BID, SIDE_ASK, Fill
 
 
 # ---------------------------------------------------------------------------
@@ -247,6 +247,30 @@ def test_cancel_active_order():
 
     assert success == True
     assert book.best_bid() is None  # no more bids
+    assert book.bids[100].orders[0] is buy
+    assert buy.dead
+
+
+def test_cancelled_order_is_skipped_lazily():
+    """A canceled order remains queued but is skipped when it reaches the front."""
+    book = new_book()
+
+    canceled = Order(order_id=1, seq=1, side=SIDE_BID, order_type="limit",
+                     quantity=10, limit_price=100)
+    live = Order(order_id=2, seq=2, side=SIDE_BID, order_type="limit",
+                 quantity=5, limit_price=100)
+    book.insert_order(canceled)
+    book.insert_order(live)
+
+    assert book.cancel_order(1) is True
+    assert book.bids[100].orders[0] is canceled
+
+    sell = Order(order_id=3, seq=3, side=SIDE_ASK, order_type="limit",
+                 quantity=5, limit_price=100)
+    book.insert_order(sell)
+
+    assert canceled.dead
+    assert live.quantity == 0
 
 
 def test_cancel_unknown_order():
@@ -345,8 +369,8 @@ def test_book_invariant_no_negative_quantity():
 
 def test_deterministic_same_seed():
     """Two simulations with the same seed and configuration must produce identical results."""
-    from douban.runner import SimulationRunner, SimulationConfig
-    from douban.order_flow import OrderFlowConfig
+    from limit_order_book.runner import SimulationRunner, SimulationConfig
+    from limit_order_book.order_flow import OrderFlowConfig
 
     config1 = SimulationConfig(
         n_events=100,
@@ -395,7 +419,7 @@ def test_deterministic_same_seed():
 
 def test_metrics_empty_book():
     """Metrics on an empty book should have None/missing values."""
-    from douban.runner import SimulationRunner, SimulationConfig
+    from limit_order_book.runner import SimulationRunner, SimulationConfig
 
     config = SimulationConfig(n_events=10, seed=123)
     runner = SimulationRunner(config)
@@ -411,7 +435,7 @@ def test_metrics_empty_book():
 
 def test_metrics_one_sided_book():
     """Metrics when only one side of the book exists."""
-    from douban.engine import OrderBook, SIDE_BID, SIDE_ASK
+    from limit_order_book.engine import OrderBook, SIDE_BID, SIDE_ASK
 
     book = OrderBook()
 
@@ -432,7 +456,7 @@ def test_metrics_one_sided_book():
 
 def test_metrics_two_sided_book():
     """Metrics when both sides of the book exist."""
-    from douban.engine import OrderBook, SIDE_BID, SIDE_ASK
+    from limit_order_book.engine import OrderBook, SIDE_BID, SIDE_ASK
 
     book = OrderBook()
 

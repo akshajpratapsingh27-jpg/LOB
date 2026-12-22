@@ -5,7 +5,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from douban import report, runner
+from limit_order_book import report, runner
 
 
 def test_synthetic_report_files_are_written():

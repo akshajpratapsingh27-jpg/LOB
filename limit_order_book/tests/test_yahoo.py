@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from douban import report, yahoo
+from limit_order_book import report, yahoo
 
 
 def test_yahoo_bar_converts_to_limit_event():

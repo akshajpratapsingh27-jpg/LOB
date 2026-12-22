@@ -1,6 +1,6 @@
-# douban
+# Limit Order Book
 
-`douban` is a Python research simulator for a continuous double auction.
+`limit_order_book` is a Python research simulator for a continuous double auction.
 
 It supports three execution modes:
 
@@ -33,7 +33,7 @@ python -m pip install -r requirements.txt
 ### Synthetic simulation
 
 ```powershell
-python -m douban.cli --events 500 --seed 42 --output sim_output
+python -m limit_order_book.cli --events 500 --seed 42 --output sim_output
 ```
 
 This creates synthetic events, runs the matching engine, and writes metrics,
@@ -42,7 +42,7 @@ trades, events, book state, and plots to `sim_output/`.
 ### Yahoo Finance simulation
 
 ```powershell
-python -m douban.cli --source yahoo --output yahoo_sim --database yahoo_sim/market_events.db
+python -m limit_order_book.cli --source yahoo --output yahoo_sim --database yahoo_sim/market_events.db
 ```
 
 This:
@@ -62,7 +62,7 @@ minimum database size of 50,000 events.
 Run 100 bootstrap simulations per ticker from the existing Yahoo database:
 
 ```powershell
-python -m douban.cli --source monte_carlo --database yahoo_sim/market_events.db --output yahoo_sim --mc-runs 100 --mc-events 2500 --mc-ticker ALL --mc-seed 42
+python -m limit_order_book.cli --source monte_carlo --database yahoo_sim/market_events.db --output yahoo_sim --mc-runs 100 --mc-events 2500 --mc-ticker ALL --mc-seed 42
 ```
 
 This:
@@ -151,7 +151,7 @@ LIMIT 20;
 Custom Yahoo tickers:
 
 ```powershell
-python -m douban.cli --source yahoo --tickers AAPL,MSFT,NVDA --database custom.db --output custom_yahoo
+python -m limit_order_book.cli --source yahoo --tickers AAPL,MSFT,NVDA --database custom.db --output custom_yahoo
 ```
 
 When custom tickers produce fewer than `--min-events`, the command fails
@@ -160,7 +160,7 @@ instead of executing an incomplete database.
 ## Project Structure
 
 ```text
-douban/
+limit_order_book/
 ├── __init__.py
 ├── engine.py       # Order book and price-time matching
 ├── order_flow.py   # Synthetic stochastic event generator
@@ -227,7 +227,7 @@ The console also prints:
 - Recent trade tape
 - Order lifecycle statuses
 - Volume, VWAP, imbalance, microprice, and slippage
-- Orders/sec and latency p50/p99
+- Orders/sec (Python, engine call only) and latency p50/p99
 
 ## Yahoo Outputs
 
@@ -276,7 +276,8 @@ yahoo_sim/
 ```
 
 Per-run metrics include fill count, volume, VWAP, fill rate, spread,
-midprice, microprice, imbalance, average slippage, throughput, and latency
+midprice, microprice, imbalance, average slippage, throughput
+(Python, engine call only), and latency
 p50/p99.
 
 Aggregate output is grouped by ticker. It includes mean, standard deviation,

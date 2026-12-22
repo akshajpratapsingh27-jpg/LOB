@@ -10,7 +10,7 @@ from __future__ import annotations
 import hypothesis.strategies as st
 from hypothesis import given, settings
 
-from douban.engine import Order, OrderBook, SIDE_BID, SIDE_ASK, Fill
+from limit_order_book.engine import Order, OrderBook, SIDE_BID, SIDE_ASK, Fill
 
 
 # ---------------------------------------------------------------------------

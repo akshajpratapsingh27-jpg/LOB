@@ -112,7 +112,7 @@ def fetch_yahoo_chart(
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?{query}"
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (douban market-data client)"},
+        headers={"User-Agent": "Mozilla/5.0 (limit-order-book market-data client)"},
     )
 
     last_error: Optional[Exception] = None

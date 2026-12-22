@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from douban import monte_carlo, yahoo
+from limit_order_book import monte_carlo, yahoo
 
 
 def test_monte_carlo_runs_from_database():

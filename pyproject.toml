@@ -1,9 +1,9 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "douban"
+name = "limit-order-book"
 version = "0.1.0"
 description = "Continuous double auction research simulator"
 requires-python = ">=3.10"
@@ -17,7 +17,10 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=7.0", "hypothesis>=6.0"]
 
-[tool.pytest]
+[tool.pytest.ini_options]
 addopts = ["--tb=short", "-q"]
 pythonpath = ["."]
-testpaths = ["douban/tests"]
+testpaths = ["limit_order_book/tests"]
+
+[tool.setuptools]
+packages = ["limit_order_book"]

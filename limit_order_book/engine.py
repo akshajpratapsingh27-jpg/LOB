@@ -54,6 +54,7 @@ class Order:
     original_quantity: int = field(default=0, compare=False)
     status: str = field(default="rejected", compare=False)
     rejection_reason: Optional[str] = field(default=None, compare=False)
+    dead: bool = field(default=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -86,15 +87,14 @@ class PriceLevel:
         self.total_quantity += order.quantity
 
     def pop_left(self) -> Optional[Order]:
-        """Remove and return the oldest order at this price level."""
-        if not self.orders:
-            return None
-        order = self.orders.popleft()
-        self.total_quantity -= order.quantity
-        # If the level is now empty, clear total_quantity
-        if self.total_quantity == 0:
-            self.total_quantity = 0
-        return order
+        """Remove and return the oldest live order at this price level."""
+        while self.orders:
+            order = self.orders.popleft()
+            if order.dead:
+                continue
+            self.total_quantity -= order.quantity
+            return order
+        return None
 
     def peek_left(self) -> Optional[Order]:
         """Return the oldest order without removing it."""
@@ -356,7 +356,7 @@ class OrderBook:
         """Cancel an active order by order_id.
 
         Returns True if the order was found and canceled, False otherwise.
-        Does not raise; invalid IDs are silently ignored.
+        Cancellation is O(1); canceled queue entries are skipped lazily.
         """
         order = self.active.pop(order_id, None)
         if order is None:
@@ -366,24 +366,13 @@ class OrderBook:
         side = order.side
         price = order.limit_price if order.order_type == "limit" else None
 
-        # Remove from the appropriate price level
         levels = self.bids if side == SIDE_BID else self.asks
         if price is not None and price in levels:
             level = levels[price]
-            new_orders = deque()
-            found = False
-            for o in level.orders:
-                if o.order_id == order_id:
-                    found = True
-                else:
-                    new_orders.append(o)
-            if found:
-                level.orders = new_orders
-                level.total_quantity -= order.quantity
-                if level.total_quantity == 0:
-                    del levels[price]
+            order.dead = True
+            level.total_quantity -= order.quantity
 
-        return order is not None  # True if we found and removed it
+        return True
 
     # ------------------------------------------------------------------
     # Book state queries
