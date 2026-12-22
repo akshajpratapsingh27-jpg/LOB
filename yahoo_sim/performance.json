@@ -1,0 +1,7 @@
+{
+  "event_count":75084.0,
+  "fill_count":67263.0,
+  "orders_per_second":100911.0947773227,
+  "latency_p50_ns":4000.0,
+  "latency_p99_ns":20400.0
+}
